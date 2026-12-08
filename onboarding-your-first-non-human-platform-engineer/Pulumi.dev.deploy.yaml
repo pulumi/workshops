@@ -1,0 +1,6 @@
+# For Pulumi Deployments only: the same config as Pulumi.dev.yaml, with the
+# credentials that can deploy.
+environment:
+  - acme-commerce/deploy
+config:
+  aws:region: us-east-2

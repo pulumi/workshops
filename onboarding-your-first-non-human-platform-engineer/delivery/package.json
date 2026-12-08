@@ -1,0 +1,13 @@
+{
+  "name": "acme-remember",
+  "private": true,
+  "main": "index.ts",
+  "dependencies": {
+    "@pulumi/delivery": "0.3.0",
+    "@pulumi/pulumi": "^3.277.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^5"
+  }
+}

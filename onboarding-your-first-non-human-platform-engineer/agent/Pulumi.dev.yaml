@@ -1,0 +1,8 @@
+# A human runs this program. acme-commerce/deploy holds the AWS credentials that
+# create the agent's read-only IAM role. The agent itself can never open it.
+environment:
+  - acme-commerce/deploy
+config:
+  aws:region: us-east-2
+  # <project>/<repo> in Entire
+  acme-platform-agent:entireRepo: pulumi-ws/acme-commerce-infra
