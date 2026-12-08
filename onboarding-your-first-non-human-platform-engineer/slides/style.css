@@ -301,8 +301,8 @@ html {
 .watch__res--ok { color: #1a7f52; }
 .watch__res--bad { color: #b42318; }
 
-/* global-top.vue shows the page number, so that it is right in the PDF too. */
-.pulumi-footer-page { visibility: hidden; }
+/* global-top.vue shows the page number (right in the PDF too) and both logos. */
+.pulumi-footer-page, .pulumi-footer-logo-wrap { visibility: hidden; }
 
 /* Dark mode: the primary is a light violet there, so text on it uses --p-bg. */
 .dark { --p-fg-muted: var(--p-gray-600); }
@@ -318,3 +318,6 @@ html {
 .vid { position: absolute; inset: -8px 0 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1a1230; }
 .vid h1 { position: static !important; margin: 0 0 1.5rem !important; font-size: 5.4rem !important; color: #fff !important; }
 .vid p { margin: 0 !important; font-size: 2.1rem !important; color: #c3bdff !important; }
+
+/* Cover: the accent lines fade out above the logos. */
+.slidev-layout.cover .pulumi-lines { -webkit-mask-image: linear-gradient(#000 60%, transparent 85%); mask-image: linear-gradient(#000 60%, transparent 85%); }
