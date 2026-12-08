@@ -1,0 +1,16 @@
+name: acme-remember-access
+description: Lets the "remember" pipeline, and nothing else, open the memory writer's environment
+runtime: yaml
+config:
+  # The login of the service principal "Delivery acme-remember main"
+  pipelineLogin:
+    type: string
+resources:
+  openMemoryWriter:
+    type: pulumiservice:OrganizationMemberEntityAccess
+    properties:
+      organizationName: ${pulumi.organization}
+      username: ${pipelineLogin}
+      entityType: environment
+      entityName: acme-commerce/memory-writer
+      permission: environment-open

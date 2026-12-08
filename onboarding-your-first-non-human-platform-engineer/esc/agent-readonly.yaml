@@ -1,0 +1,22 @@
+# ESC environment definition for <org>/onboarding-agent/agent-readonly.
+# agent/index.ts fills in the two placeholders (role ARN, Region)
+# and uploads it. The role has the AWS managed policy ReadOnlyAccess plus an
+# inline deny for data-plane reads (S3 objects, DynamoDB items, SSM parameters,
+# secrets, log events), so `pulumi preview` works, `pulumi up` fails with
+# AccessDenied, and the agent cannot read application data.
+#
+# No `imports:` on purpose. Importing acme-commerce/deploy (or anything else that
+# holds write credentials) would hand the agent write access again.
+values:
+  aws:
+    login:
+      fn::open::aws-login:
+        oidc:
+          duration: 1h
+          roleArn: __ROLE_ARN__
+          sessionName: acme-agent-readonly
+  environmentVariables:
+    AWS_ACCESS_KEY_ID: ${aws.login.accessKeyId}
+    AWS_SECRET_ACCESS_KEY: ${aws.login.secretAccessKey}
+    AWS_SESSION_TOKEN: ${aws.login.sessionToken}
+    AWS_REGION: __REGION__

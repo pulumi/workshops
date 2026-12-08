@@ -1,0 +1,14 @@
+graph LR
+    U[ICON<br/>ICON<br/>Customers] --> GW
+    subgraph S[Pulumi stack dev, our production today]
+        GW[ICON<br/>ICON<br/>API Gateway<br/>the only way in] --> LB[ICON<br/>ICON<br/>Internal ALB<br/>routes by path]
+        LB -->|/orders| O
+        LB -->|/products| I
+        subgraph F[ECS Fargate]
+            O[ICON<br/>ICON<br/>orders<br/>Go, port 8080]
+            I[ICON<br/>ICON<br/>inventory<br/>Go, port 8081]
+        end
+        O --> I
+        R[ICON<br/>ICON<br/>ECR<br/>images] --> F
+        D[ICON<br/>ICON<br/>acme-orders-ledger<br/>DynamoDB]
+    end

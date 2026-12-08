@@ -1,0 +1,2 @@
+config:
+  acme-remember-access:pipelineLogin: service-principal:5ba8fa8a-6734-4f41-a689-a1c147170e16

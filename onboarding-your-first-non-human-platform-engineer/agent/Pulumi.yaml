@@ -1,0 +1,8 @@
+name: acme-platform-agent
+description: >-
+  The new hire. One program with everything the agent gets on its first day:
+  a job description, a badge (Pulumi Cloud role), read-only AWS access and Linear.
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm

@@ -1,0 +1,8 @@
+name: acme-commerce-infra
+description: >-
+  acme-commerce on AWS: the orders and inventory services on ECS Fargate behind
+  an API Gateway HTTP API (VPC link to an internal ALB), and a DynamoDB ledger.
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm

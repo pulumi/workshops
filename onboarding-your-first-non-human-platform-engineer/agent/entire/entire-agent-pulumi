@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+// Entire adapter for Pulumi Agents: turns the log of an agent task into an
+// Entire session. The session ID is the task ID.
+//   entire session attach <task-id> --agent pulumi
+// Protocol: https://docs.entire.com/agents/agent-integration-protocol/overview
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { execFileSync } = require("child_process");
+
+const [command, ...argv] = process.argv.slice(2);
+const flag = name => argv[argv.indexOf(`--${name}`) + 1];
+const reply = value => process.stdout.write(JSON.stringify(value));
+const stdin = () => fs.readFileSync(0);
+const org = process.env.NEO_WORKER_ORG || "ediri";
+const sessionDir = path.join(os.homedir(), ".pulumi-agent-sessions");
+
+// The raw log also holds model signatures and bookkeeping events. Keep the conversation.
+const KEEP = ["user_message", "assistant_message", "tool_response", "user_approval_request", "user_confirmation"];
+function download(id, file) {
+    const events = [];
+    let token = "";
+    do {
+        const url = `/api/preview/agents/${org}/tasks/${id}/events?pageSize=500${token && `&continuationToken=${encodeURIComponent(token)}`}`;
+        const page = JSON.parse(execFileSync("pulumi", ["api", url], { maxBuffer: 1 << 28 }));
+        events.push(...page.events.map(e => e.eventBody));
+        token = page.continuationToken || "";
+    } while (token);
+    const lines = events.filter(e => KEEP.includes(e.type)).map(({ thinking_signatures, context, ...e }) => JSON.stringify(e));
+    fs.mkdirSync(sessionDir, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(file, lines.join("\n") + "\n", { mode: 0o600 });
+}
+
+const parse = (file, offset = 0) =>
+    fs.readFileSync(file, "utf8").split("\n").filter(Boolean).slice(Number(offset) || 0).map(l => JSON.parse(l));
+const text = c => (typeof c === "string" ? c : c ? JSON.stringify(c) : "");
+const prompts = events => events.filter(e => e.type === "user_message").map(e => text(e.content));
+const files = events => [...new Set(events.flatMap(e => e.tool_calls || [])
+    .filter(t => /^filesystem__(edit|write)/.test(t.name)).map(t => t.args.file_path)
+    .filter(Boolean).map(f => f.replace(/^\/workspace\/[^/]+\//, "")))];
+
+function compact(events) {
+    const results = new Map(events.filter(e => e.type === "tool_response").map(e =>
+        [e.tool_call_id, { output: text(e.content), status: e.is_error ? "error" : "success" }]));
+    const line = (e, type, content) => JSON.stringify({
+        v: 1, agent: "pulumi", cli_version: process.env.ENTIRE_CLI_VERSION || "unknown", type, ts: e.timestamp, content,
+    });
+    return events.flatMap(e => {
+        if (e.type === "user_message") return [line(e, "user", [{ text: text(e.content) }])];
+        if (e.type !== "assistant_message") return [];
+        const content = [
+            ...(e.content ? [{ type: "text", text: text(e.content) }] : []),
+            ...(e.tool_calls || []).map(t => ({ type: "tool_use", id: t.id, name: t.name, input: t.args || {}, result: results.get(t.id) })),
+        ];
+        return content.length ? [line(e, "assistant", content)] : [];
+    }).join("\n") + "\n";
+}
+
+function session(hook) {
+    const events = fs.existsSync(hook.session_ref) ? parse(hook.session_ref) : [];
+    return {
+        session_id: hook.session_id, agent_name: "pulumi", repo_path: process.env.ENTIRE_REPO_ROOT || process.cwd(),
+        session_ref: hook.session_ref, start_time: events[0]?.timestamp || hook.timestamp, native_data: null,
+        modified_files: files(events), new_files: [], deleted_files: [],
+    };
+}
+
+const commands = {
+    "info": () => reply({
+        protocol_version: 1, name: "pulumi", type: "Pulumi Agent", description: "Pulumi Agents, from the log of a task",
+        protected_dirs: [], hook_names: [],
+        capabilities: {
+            hooks: true, transcript_analyzer: true, compact_transcript: true, transcript_preparer: false, token_calculator: false,
+            text_generator: false, hook_response_writer: false, subagent_aware_extractor: false,
+        },
+    }),
+    // Entire only enables agents with hooks. A Pulumi Agent has none to install: the
+    // session is attached once, before the push. Enabling adds Entire's own Git hooks.
+    "install-hooks": () => reply({ hooks_installed: 0 }),
+    "uninstall-hooks": () => {},
+    "are-hooks-installed": () => reply({ installed: true }),
+    "parse-hook": () => reply(null),
+    "detect": () => reply({ present: true }),
+    "get-session-id": () => reply({ session_id: JSON.parse(stdin()).session_id }),
+    "get-session-dir": () => reply({ session_dir: sessionDir }),
+    "resolve-session-file": () => {
+        const id = flag("session-id");
+        if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error("the session ID must be a Pulumi agent task ID");
+        const file = path.join(flag("session-dir"), `${id}.jsonl`);
+        if (!fs.existsSync(file)) download(id, file);
+        reply({ session_file: file });
+    },
+    "read-session": () => reply(session(JSON.parse(stdin()))),
+    "write-session": () => { stdin(); },
+    "read-transcript": () => process.stdout.write(fs.readFileSync(flag("session-ref"))),
+    "chunk-transcript": () => {
+        const data = stdin(), size = Number(flag("max-size")), chunks = [];
+        for (let i = 0; i < data.length; i += size) chunks.push(data.subarray(i, i + size).toString("base64"));
+        reply({ chunks });
+    },
+    "reassemble-transcript": () => process.stdout.write(Buffer.concat(JSON.parse(stdin()).chunks.map(c => Buffer.from(c, "base64")))),
+    "format-resume-command": () => reply({ command: `open https://app.pulumi.com/${org}/agents/tasks/${flag("session-id")}` }),
+    "get-transcript-position": () => reply({ position: fs.existsSync(flag("path")) ? parse(flag("path")).length : 0 }),
+    "extract-modified-files": () => reply({ files: files(parse(flag("path"), flag("offset"))), current_position: parse(flag("path")).length }),
+    "extract-prompts": () => reply({ prompts: prompts(parse(flag("session-ref"), flag("offset"))) }),
+    "extract-summary": () => {
+        const last = parse(flag("session-ref")).filter(e => e.type === "assistant_message" && e.content).pop();
+        reply({ summary: last ? text(last.content) : "", has_summary: Boolean(last) });
+    },
+    "compact-transcript": () => reply({ transcript: Buffer.from(compact(parse(flag("session-ref")))).toString("base64") }),
+};
+try {
+    if (!commands[command]) throw new Error(`unknown command: ${command}`);
+    commands[command]();
+} catch (error) {
+    console.error(error.message);
+    process.exit(1);
+}

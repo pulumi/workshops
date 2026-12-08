@@ -1,0 +1,8 @@
+# The default credentials are read-only, for people and for agents: preview works,
+# up is denied. Pulumi ESC mints them through OIDC on every run. No key is stored.
+# Only Pulumi Deployments can change the stack. Its pre-run command replaces this
+# file with Pulumi.dev.deploy.yaml. Keep the `config:` blocks of both identical.
+environment:
+  - onboarding-agent/agent-readonly
+config:
+  aws:region: us-east-2

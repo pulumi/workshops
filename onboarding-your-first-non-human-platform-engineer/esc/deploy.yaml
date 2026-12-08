@@ -1,0 +1,22 @@
+# ESC environment definition for <org>/acme-commerce/deploy: the AWS credentials
+# of the dev stack, for Pulumi Deployments (Pulumi.dev.deploy.yaml imports
+# it). Replace __ROLE_ARN__ with a role that trusts your Pulumi organization
+# through OIDC and can deploy the stack, then create the environment:
+#   pulumi env init <org>/acme-commerce/deploy --file <file>
+#
+# AWS login only. Trail previews and review stacks run the code of the trail's
+# branch with this environment open, so that code can read everything in it.
+# Never add other secrets or logins here, and never give the agent's token access.
+values:
+  aws:
+    login:
+      fn::open::aws-login:
+        oidc:
+          duration: 1h
+          roleArn: __ROLE_ARN__
+          sessionName: acme-commerce-deploy
+  environmentVariables:
+    AWS_ACCESS_KEY_ID: ${aws.login.accessKeyId}
+    AWS_SECRET_ACCESS_KEY: ${aws.login.secretAccessKey}
+    AWS_SESSION_TOKEN: ${aws.login.sessionToken}
+    AWS_REGION: us-east-2

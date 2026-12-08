@@ -1,0 +1,6 @@
+name: acme-remember
+description: Saves approved lessons to Entire's shared memory
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm

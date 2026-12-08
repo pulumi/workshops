@@ -1,0 +1,18 @@
+{
+  "name": "acme-commerce-infra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "acme-commerce on AWS: two Fargate services behind API Gateway and an internal ALB and a DynamoDB ledger",
+  "main": "index.ts",
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@pulumi/aws": "7.55.0",
+    "@pulumi/awsx": "3.15.0",
+    "@pulumi/docker-build": "0.0.23",
+    "@pulumi/pulumi": "3.279.0"
+  }
+}
