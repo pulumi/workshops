@@ -37,6 +37,7 @@ const video = computed(() => (nav.isPrintMode.value ? null : fm.value.video))
   </div>
   <DemoVideo v-if="video" :key="video" :name="video" :active="nav.clicks.value > 0" @start="nav.next()" />
   <!-- The theme's own page number reads "1 / N" on every page of the PDF, so style.css hides it. -->
+  <PartnerLogos v-if="!fm.video" />
   <span v-if="!fm.video" class="page-no">{{ page }} / {{ nav.total.value }}</span>
 </template>
 
@@ -69,7 +70,7 @@ const video = computed(() => (nav.isPrintMode.value ? null : fm.value.video))
 .bookmark__face { width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 2px solid #fff; background-size: 230%; background-position: 50% 8%; }
 .page-no {
   position: absolute;
-  right: 3.5rem;
+  left: 3.5rem;
   bottom: 1.6rem;
   z-index: 20;
   font-size: 0.8rem;

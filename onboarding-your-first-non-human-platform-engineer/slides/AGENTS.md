@@ -50,6 +50,7 @@ Every demo note comes from a rehearsal on 2026-12-06, except the live `pulumi up
 
 - `routeAlias: stage-<name>` on the first slide of each section: `intro`, `hire`, `plan`, `build`, `review`, `deploy`, `guardrail`, `wrap`. `components/StageMap.vue` holds the order; the alias is the label.
 - The agenda slide has `routeAlias: stage-map` and the stage dividers have `divider: true`. Both render `<StageMap size="lg" />`, and `global-top.vue` hides the corner strip on them.
+- `components/PartnerLogos.vue` shows the Pulumi and Entire logos at the bottom right of every slide except the video slides. The page number is at the bottom left. `style.css` hides the theme's own logo.
 - `components/DemoBadge.vue` marks the six demo slides (Hire, Build, Review, Deploy, two in Guardrail) as live or recorded. Their titles start with "Demo:". Deploy is live, because Engin merges the trail there.
 - `components/DemoVideo.vue` plays a demo on its own slide, right after the demo slide: `video: <name>`, `clicks: 1` and `transition: none` in the frontmatter, and a `.vid` title card as the body. The first click plays the video, Space pauses, the next click goes on. The files are `../recordings/<name>.mp4`, which Git ignores; without them, and in the PDF, the slide shows the title card.
 - `components/QRCode.vue` (copied from `neo-in-a-docker-sandbox/slides/`): one QR code. `components/FollowAlong.vue` shows a row of them with labels, and `docs.ts` holds every link. Codes are on Housekeeping, the stage dividers, the memory slide, "Take it home" and Questions. Keep them at 10rem or larger, so they scan from a video stream. The repo code points to `pulumi/workshops`.
@@ -63,7 +64,7 @@ Every demo note comes from a rehearsal on 2026-12-06, except the live `pulumi up
 - Names must match the workshop folder: the ESC environments `agent-readonly` and `acme-commerce/deploy`, the table `acme-orders-ledger`, the services orders (8080) and inventory (8081). The demo program sets `protect` on the table, on `dev` only; This guard fails the ACME-2 check (`../README.md`, "The guardrail"). Keep the diff on "Would you approve this?" in sync with `../index.ts`, and the contract slide with `../agent/index.ts`.
 - Every markdown link to `pulumi.com` carries `utm_source=GitHub&utm_medium=referral&utm_campaign=workshops`. Run `make lint` from the repo root.
 - Style and layout follow `bedrock-per-team-token-metering/slides/`: brand colours through `var(--p-*)` tokens, the cover is the only theme layout.
-- Do not commit `dist/`, `node_modules/` or an exported PDF (`.gitignore` covers them).
+- Do not commit `dist/` or `node_modules/`. The exported PDF is committed as `../onboarding-your-first-non-human-platform-engineer.pdf`. After a slide change, update it with `npm run export -- --dark --output ../onboarding-your-first-non-human-platform-engineer.pdf`.
 - Build: `npm ci && npm run build`. Dev: `npm run dev`. If `npm ci` fails while installing `playwright-chromium` browsers, set `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`; the browser is needed only for `npm run export`.
 
 ## Sources (checked 2026-12-06)
