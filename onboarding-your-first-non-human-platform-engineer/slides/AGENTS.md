@@ -64,7 +64,7 @@ Every demo note comes from a rehearsal on 2026-12-06, except the live `pulumi up
 - Names must match the workshop folder: the ESC environments `agent-readonly` and `acme-commerce/deploy`, the table `acme-orders-ledger`, the services orders (8080) and inventory (8081). The demo program sets `protect` on the table, on `dev` only; This guard fails the ACME-2 check (`../README.md`, "The guardrail"). Keep the diff on "Would you approve this?" in sync with `../index.ts`, and the contract slide with `../agent/index.ts`.
 - Every markdown link to `pulumi.com` carries `utm_source=GitHub&utm_medium=referral&utm_campaign=workshops`. Run `make lint` from the repo root.
 - Style and layout follow `bedrock-per-team-token-metering/slides/`: brand colours through `var(--p-*)` tokens, the cover is the only theme layout.
-- Do not commit `dist/` or `node_modules/`. The exported PDF is committed as `../onboarding-your-first-non-human-platform-engineer.pdf`. After a slide change, update it with `npm run export -- --output ../onboarding-your-first-non-human-platform-engineer.pdf`.
+- Do not commit `dist/` or `node_modules/`. The exported PDF is committed as `../onboarding-your-first-non-human-platform-engineer.pdf`. After a slide change, update it with `npm run export -- --dark --output ../onboarding-your-first-non-human-platform-engineer.pdf`.
 - Build: `npm ci && npm run build`. Dev: `npm run dev`. If `npm ci` fails while installing `playwright-chromium` browsers, set `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`; the browser is needed only for `npm run export`.
 
 ## Sources (checked 2026-12-06)
