@@ -91,7 +91,7 @@ The brief asked for TypeScript 7.1.2. `npm install` refuses it, because `@pulumi
 
 ## Run the slides
 
-The deck follows on this branch. When it lands:
+The deck is in `slides/`:
 
 ```bash
 cd slides
