@@ -1,0 +1,22 @@
+{
+  "name": "status-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Status function with unit and integration tests for the testing and deploying IaC workshop",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "mocha --require tsx test/unit.spec.ts",
+    "test:integration": "mocha --require tsx --timeout 900000 test/integration.spec.ts"
+  },
+  "devDependencies": {
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.20.8",
+    "mocha": "12.0.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@pulumi/aws": "7.58.0",
+    "@pulumi/pulumi": "3.282.0"
+  }
+}
