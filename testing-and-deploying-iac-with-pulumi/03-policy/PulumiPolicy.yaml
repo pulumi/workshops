@@ -1,0 +1,3 @@
+runtime: nodejs
+name: status-app-policies
+description: Two rules for the status app, run as a property test during preview

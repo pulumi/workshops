@@ -1,0 +1,4 @@
+name: status-platform
+runtime:
+  name: nodejs
+description: Pulumi Deployments settings for the status app, including the review stack template

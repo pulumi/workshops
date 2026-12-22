@@ -1,0 +1,17 @@
+{
+  "name": "status-app-policies",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@pulumi/aws": "7.58.0",
+    "@pulumi/policy": "1.22.0",
+    "@pulumi/pulumi": "3.282.0"
+  }
+}

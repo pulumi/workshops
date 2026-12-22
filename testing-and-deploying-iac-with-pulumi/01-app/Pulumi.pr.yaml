@@ -1,0 +1,5 @@
+environment:
+  - workshop/aws-oidc
+config:
+  aws:region: us-east-1
+  status-app:memorySize: "128"

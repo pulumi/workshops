@@ -1,0 +1,4 @@
+name: status-app
+runtime:
+  name: nodejs
+description: A status function behind a public function URL, used to practice testing and deploying infrastructure as code
