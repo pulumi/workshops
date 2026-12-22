@@ -1,0 +1,22 @@
+{
+  "slug": "testing-and-deploying-iac-with-pulumi",
+  "title": "Testing and deploying infrastructure as code: previews, ephemeral environments and CI/CD pipelines with Pulumi",
+  "subtitle": "Break a pull request on purpose and watch three tests and a review stack catch it before merge",
+  "demo_title": "Testing and deploying IaC",
+  "speakers": [
+    {"placeholder": true}
+  ],
+  "agenda": [
+    "The incident and the question",
+    "Three levels of tests",
+    "Pull requests without stored keys",
+    "Review stacks",
+    "The demo",
+    "Questions"
+  ],
+  "resources": [
+    {"title": "Testing Pulumi programs", "url": "https://www.pulumi.com/docs/iac/guides/testing/", "label": "pulumi.com/docs/iac/guides/testing"},
+    {"title": "Review stacks", "url": "https://www.pulumi.com/docs/deployments/concepts/review-stacks/", "label": "pulumi.com/docs/deployments/concepts/review-stacks"},
+    {"title": "Pulumi ESC: OIDC for AWS", "url": "https://www.pulumi.com/docs/esc/guides/configuring-oidc/aws/", "label": "pulumi.com/docs/esc/guides/configuring-oidc/aws"}
+  ]
+}
